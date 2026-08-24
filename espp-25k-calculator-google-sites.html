@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESPP $25,000 Limit Calculator</title>
+<style>
+  :root{
+    --blue:#0a5cff; --dark:#111827; --gray:#6b7280; --border:#e5e7eb;
+    --green-bg:#ecfdf5; --green-text:#047857; --green-border:#a7f3d0;
+    --yellow-bg:#fffbeb; --yellow-text:#92400e; --yellow-border:#fde68a;
+    --red-bg:#fef2f2; --red-text:#b91c1c; --red-border:#fecaca;
+  }
+  *{box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    margin:0; background:#ffffff; color:var(--dark); line-height:1.5;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:18px 16px 30px;}
+  header{margin-bottom:18px; padding:16px 18px; border:1px solid var(--border); border-radius:14px; background:#f8fafc;}
+  .brand{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); margin-bottom:4px;}
+  h1{font-size:24px; margin:0 0 6px;}
+  .sub{color:var(--gray); font-size:14px; max-width:780px;}
+  .card{
+    background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:22px; margin-bottom:16px; box-shadow:0 1px 2px rgba(17,24,39,.04);
+  }
+  .card h2{font-size:16px; margin:0 0 16px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px 20px;}
+  @media (max-width:640px){.grid{grid-template-columns:1fr;}}
+  .field{margin-bottom:2px;}
+  label{display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;}
+  .hint{font-size:12px; color:var(--gray); margin-top:4px;}
+  input[type=number], select{
+    width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px;
+    font-size:14px; color:var(--dark); background:#fff;
+  }
+  input[type=number]:focus, select:focus{outline:2px solid var(--blue); outline-offset:1px;}
+  input[type=range]{width:100%;}
+  .pct-row{display:flex; align-items:center; gap:12px;}
+  .pct-value{font-size:20px; font-weight:700; min-width:52px; text-align:right;}
+  .period-toggle{display:flex; gap:8px; margin-bottom:16px;}
+  .period-toggle button{
+    flex:1; padding:10px; border-radius:8px; border:1px solid #d1d5db; background:#fff;
+    font-size:13px; font-weight:600; cursor:pointer; color:#374151;
+  }
+  .period-toggle button.active{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .results-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px 24px; margin-bottom:16px;}
+  @media (max-width:640px){.results-grid{grid-template-columns:1fr;}}
+  .result-row{display:flex; justify-content:space-between; border-bottom:1px dashed var(--border); padding:8px 0; font-size:14px;}
+  .result-row .k{color:var(--gray);}
+  .result-row .v{font-weight:600;}
+  .headline{
+    border-radius:12px; padding:20px 22px; margin-bottom:18px; border:1px solid;
+    box-shadow:0 4px 14px rgba(17,24,39,.06);
+  }
+  .headline .label{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; margin-bottom:4px;}
+  .headline .big{font-size:32px; font-weight:800; line-height:1.1;}
+  .headline .detail{font-size:13px; margin-top:6px;}
+  .status-ok{background:var(--green-bg); border-color:var(--green-border); color:var(--green-text);}
+  .status-warn{background:var(--yellow-bg); border-color:var(--yellow-border); color:var(--yellow-text);}
+  .status-bad{background:var(--red-bg); border-color:var(--red-border); color:var(--red-text);}
+  details{margin-top:8px;}
+  summary{cursor:pointer; font-size:13px; font-weight:600; color:var(--blue);}
+  .assumptions{font-size:13px; color:#374151;}
+  .assumptions ul{margin:8px 0 0; padding-left:18px;}
+  .assumptions li{margin-bottom:6px;}
+  footer{font-size:12px; color:var(--gray); margin-top:18px; border-top:1px solid var(--border); padding:16px 2px 0;}
+  .embed-note{font-size:12px; color:var(--gray); margin-top:8px;}
+  @media (max-width:640px){
+    .wrap{padding:10px 10px 24px;}
+    header{padding:14px;}
+    .card{padding:16px;}
+    .headline .big{font-size:28px;}
+  }
+  .badge{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#4338ca; margin-left:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">ESPP $25K Tool</div>
+    <h1>ESPP $25,000 Limit Calculator</h1>
+    <div class="sub">Estimate a safe contribution rate for Doximity's ESPP so you don't trigger an IRS-mandated refund. Offering periods run Feb 16&ndash;Aug 15 and Aug 16&ndash;Feb 15.</div>
+    <div class="embed-note">Designed for embedding in Google Sites or another internal portal.</div>
+  </header>
+
+  <div class="card">
+    <h2>1. Which offering period are you planning for?</h2>
+    <div class="period-toggle">
+      <button id="btnA" onclick="setPeriod('A')">Feb 16 &ndash; Aug 15</button>
+      <button id="btnB" onclick="setPeriod('B')">Aug 16 &ndash; Feb 15</button>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label for="periodYear">Period start year</label>
+        <input type="number" id="periodYear" step="1">
+        <div class="hint" id="periodDatesHint"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Stock price</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="grantPrice">Price on the first day of this period (grant price)</label>
+        <input type="number" id="grantPrice" min="0" step="0.01" value="60">
+        <div class="hint">This is fixed once the period starts &mdash; check your stock plan portal if unsure.</div>
+      </div>
+      <div class="field">
+        <label for="estEndPrice">Estimated price on the last day of the period</label>
+        <input type="number" id="estEndPrice" min="0" step="0.01" value="60">
+        <div class="hint">Unknown until the period ends. Defaults to the grant price &mdash; lower it to see how a price drop (which increases shares bought via the look-back) affects your limit.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Pay &amp; contribution</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="salary">Annual base salary</label>
+        <input type="number" id="salary" min="0" step="1000" value="150000">
+        <div class="hint">Doximity's ESPP contribution % is calculated against base salary only.</div>
+      </div>
+      <div class="field">
+        <label for="priorValue">Grant-date value purchased in your <em>immediately preceding</em> offering period</label>
+        <input type="number" id="priorValue" min="0" step="100" value="0">
+        <div class="hint">Shares purchased last period &times; that period's grant price. Check your stock plan portal (e.g. Fidelity/Schwab) $25k tracker. Leave 0 if this is your first period.</div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label for="pct">Contribution % you're considering</label>
+      <div class="pct-row">
+        <input type="range" id="pct" min="0" max="15" step="1" value="15">
+        <div class="pct-value"><span id="pctValue">15</span>%</div>
+      </div>
+      <div class="hint">Plan allows 1&ndash;15% of base salary per pay period.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Results</h2>
+    <div id="headline" class="headline">
+      <div class="label">Recommended max contribution</div>
+      <div class="big" id="recommendedPct">&mdash;</div>
+      <div class="detail" id="headlineDetail"></div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-row"><span class="k">Purchase price (15% discount, lower of start/end)</span><span class="v" id="rPurchasePrice"></span></div>
+      <div class="result-row"><span class="k">Your contribution this period (at chosen %)</span><span class="v" id="rContribution"></span></div>
+      <div class="result-row"><span class="k">Shares purchased at chosen %</span><span class="v" id="rShares"></span></div>
+      <div class="result-row"><span class="k">Grant-date value used at chosen %</span><span class="v" id="rGrantValue"></span></div>
+      <div class="result-row"><span class="k">$25k allowance available before this period</span><span class="v" id="rAvailable"></span></div>
+      <div class="result-row"><span class="k">Amount over the limit at chosen %</span><span class="v" id="rExcess"></span></div>
+    </div>
+
+    <details>
+      <summary>How this is calculated</summary>
+      <div class="assumptions">
+        <ul>
+          <li>IRC Section 423(b)(8) caps ESPP purchases at $25,000 of stock <strong>valued at the price on the first day of the offering period (grant price)</strong> &mdash; not the discounted price you pay &mdash; for each calendar year the option is outstanding.</li>
+          <li>Purchase price = 85% &times; the <em>lower</em> of the grant price and the period-end price (look-back). A price drop during the period means more shares per dollar contributed, which can push the grant-date value <em>over</em> $25,000 even if your contribution dollars look modest.</li>
+          <li>Because the Aug 16&ndash;Feb 15 window crosses Dec 31, it can draw on <strong>both</strong> that calendar year's leftover allowance <strong>and</strong> the following year's fresh $25,000 &mdash; which is why "what you did last period" matters for this calculator.</li>
+          <li>The Feb 16&ndash;Aug 15 window draws only on its own calendar year, net of whatever the preceding Aug&ndash;Feb period already used from that same year.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    This tool gives a planning estimate only &mdash; it is not tax, legal, or payroll advice. Actual purchase price and share count are locked in on the last day of the offering period. Confirm your running $25,000 balance with your stock plan administrator before finalizing your election.
+  </footer>
+</div>
+
+<script>
+const DISCOUNT = 0.85;
+const LIMIT = 25000;
+let currentPeriod = 'A';
+
+function today(){ return new Date(); }
+
+function detectDefault(){
+  const d = today();
+  const y = d.getFullYear();
+  const feb16 = new Date(y,1,16), aug15 = new Date(y,7,15), aug16 = new Date(y,7,16);
+  if (d >= feb16 && d <= aug15) return {type:'A', year:y};
+  if (d >= aug16) return {type:'B', year:y};
+  return {type:'B', year:y-1};
+}
+
+function periodDates(type, year){
+  if (type === 'A') return {start:`Feb 16, ${year}`, end:`Aug 15, ${year}`, settleYear:year};
+  return {start:`Aug 16, ${year}`, end:`Feb 15, ${year+1}`, settleYear:year+1};
+}
+
+function setPeriod(type){
+  currentPeriod = type;
+  document.getElementById('btnA').classList.toggle('active', type==='A');
+  document.getElementById('btnB').classList.toggle('active', type==='B');
+  updateHint();
+  calculate();
+}
+
+function updateHint(){
+  const year = parseInt(document.getElementById('periodYear').value) || today().getFullYear();
+  const d = periodDates(currentPeriod, year);
+  document.getElementById('periodDatesHint').textContent = `${d.start} → ${d.end}`;
+}
+
+function fmtMoney(n){
+  if (!isFinite(n)) return '$0';
+  return '$' + n.toLocaleString(undefined, {maximumFractionDigits:0});
+}
+function fmtShares(n){
+  if (!isFinite(n)) return '0';
+  return n.toLocaleString(undefined, {maximumFractionDigits:2});
+}
+
+function calculate(){
+  const grantPrice = parseFloat(document.getElementById('grantPrice').value) || 0;
+  const estEndPrice = parseFloat(document.getElementById('estEndPrice').value) || 0;
+  const salary = parseFloat(document.getElementById('salary').value) || 0;
+  const priorValue = Math.max(0, parseFloat(document.getElementById('priorValue').value) || 0);
+  const pct = parseFloat(document.getElementById('pct').value) || 0;
+  document.getElementById('pctValue').textContent = pct;
+
+  const purchasePrice = DISCOUNT * Math.min(grantPrice, estEndPrice || grantPrice);
+  const contribution = (salary * (pct/100)) / 2;
+  const shares = purchasePrice > 0 ? contribution / purchasePrice : 0;
+  const grantValue = shares * grantPrice;
+
+  let available;
+  if (currentPeriod === 'A') {
+    available = Math.max(0, LIMIT - priorValue);
+  } else {
+    const leftover = Math.max(0, LIMIT - priorValue);
+    available = leftover + LIMIT;
+  }
+
+  const excess = Math.max(0, grantValue - available);
+
+  // recommended max %
+  const maxShares = grantPrice > 0 ? available / grantPrice : 0;
+  const maxContribution = maxShares * purchasePrice;
+  const maxPctRaw = salary > 0 ? (maxContribution / (salary/2)) * 100 : 0;
+  const recommendedPct = Math.max(0, Math.min(15, Math.floor(maxPctRaw)));
+
+  document.getElementById('rPurchasePrice').textContent = fmtMoney(purchasePrice) + '/share';
+  document.getElementById('rContribution').textContent = fmtMoney(contribution);
+  document.getElementById('rShares').textContent = fmtShares(shares) + ' shares';
+  document.getElementById('rGrantValue').textContent = fmtMoney(grantValue);
+  document.getElementById('rAvailable').textContent = fmtMoney(available);
+  document.getElementById('rExcess').textContent = excess > 0 ? fmtMoney(excess) : '$0';
+
+  const headline = document.getElementById('headline');
+  const recEl = document.getElementById('recommendedPct');
+  const detailEl = document.getElementById('headlineDetail');
+  headline.classList.remove('status-ok','status-warn','status-bad');
+
+  if (available <= 0) {
+    recEl.textContent = '0%';
+    detailEl.textContent = "You've already used your full $25,000 allowance for this cycle based on last period's purchase. Any contribution this period will likely be refunded.";
+    headline.classList.add('status-bad');
+  } else {
+    recEl.textContent = recommendedPct + '%';
+    if (excess > 0) {
+      detailEl.textContent = `At ${pct}%, you're on track to exceed the $25,000 limit by ${fmtMoney(excess)} — expect a refund. Drop to ${recommendedPct}% or lower to stay under.`;
+      headline.classList.add('status-bad');
+    } else if (recommendedPct <= pct + 2 && recommendedPct < 15) {
+      detailEl.textContent = `At ${pct}%, you're within the limit but close to it. ${recommendedPct}% is the highest you can safely contribute this period.`;
+      headline.classList.add('status-warn');
+    } else {
+      detailEl.textContent = `At ${pct}%, you're comfortably within the $25,000 limit. Up to ${recommendedPct}% is safe this period.`;
+      headline.classList.add('status-ok');
+    }
+  }
+}
+
+// init
+const def = detectDefault();
+document.getElementById('periodYear').value = def.year;
+setPeriod(def.type);
+['grantPrice','estEndPrice','salary','priorValue','pct','periodYear'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{ updateHint(); calculate(); });
+});
+calculate();
+</script>
+</body>
+</html>
